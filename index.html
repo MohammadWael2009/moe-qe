@@ -55,10 +55,32 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(2.3rem,9vw,4.2rem);line-
 .heart{color:#d66b7d;display:inline-block;animation:heartbeat 1.7s infinite}
 @keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}}
 @media(max-width:380px){.paper{padding-left:22px;padding-right:22px}.wrapped-paper{padding-left:15px;padding-right:15px}.tile{padding:10px 8px}.tile-label{font-size:8px}}
+
+  .lock-box{margin-top:42px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pass-input{width:min(100%,270px);padding:13px 18px;border-radius:30px;border:2px solid #9b5360;background:var(--paper2);color:var(--wine);text-align:center;letter-spacing:.22em;font-weight:600;outline:none}
+.pass-error{min-height:18px;font:11px "DM Mono",monospace;color:#9e1b32;margin:0}
+
 </style>
 </head>
 <body>
-<section class="screen active" id="welcome">
+  <section class="screen active" id="lock">
+  <div class="stars" aria-hidden="true"><span class="star" style="top:12%;left:14%">✦</span><span class="star" style="top:22%;right:15%;animation-delay:.7s">✧</span><span class="star" style="bottom:18%;left:18%;animation-delay:1.2s">✦</span><span class="star" style="bottom:25%;right:13%;animation-delay:.4s">✧</span></div>
+  <div class="paper fade">
+    <div class="ribbon"></div>
+    <div style="margin-top:70px;color:#a66c72;font-size:28px">✧</div>
+    <div class="subtitle">Private Envelope</div>
+    <h1 class="script intro-title" style="font-size:clamp(3rem,12vw,4.6rem);margin:10px 0 0">For Ghazal</h1>
+    <div class="script" style="font-size:1.9rem;margin-top:2px">Enter the code <span class="heart">♥</span></div>
+    <form class="lock-box" onsubmit="unlock(event)">
+      <input class="pass-input" id="passInput" type="password" inputmode="numeric" placeholder="••••" autocomplete="off" required>
+      <button class="pill dark" type="submit">Unlock Letter ★</button>
+      <p class="pass-error" id="passError" role="alert"></p>
+    </form>
+  </div>
+  <div class="tap">ENTER THE PASSWORD TO OPEN YOUR PAGES ♡</div>
+</section>
+
+<section class="screen" id="welcome">
   <div class="stars" aria-hidden="true"><span class="star" style="top:12%;left:14%">✦</span><span class="star" style="top:22%;right:15%;animation-delay:.7s">✧</span><span class="star" style="bottom:18%;left:18%;animation-delay:1.2s">✦</span><span class="star" style="bottom:25%;right:13%;animation-delay:.4s">✧</span></div>
   <div class="paper fade">
     <div class="ribbon"></div>
@@ -129,11 +151,34 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(2.3rem,9vw,4.2rem);line-
   </div>
 </section>
 <script>
+const PASSCODE = "0096";
+let unlocked = sessionStorage.getItem('ghazal_unlocked') === '1';
+
 function showScreen(id){
+  if(!unlocked && id !== 'lock') return;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  const next=document.getElementById(id);
-  next.classList.add('active');
+  document.getElementById(id).classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function unlock(e){
+  e.preventDefault();
+  const input = document.getElementById('passInput');
+  const err = document.getElementById('passError');
+  if(input.value.trim() === PASSCODE){
+    unlocked = true;
+    sessionStorage.setItem('ghazal_unlocked', '1');
+    err.textContent = '';
+    showScreen('welcome');
+  }else{
+    err.textContent = 'Wrong password, try again.';
+    input.value = '';
+    input.focus();
+  }
+}
+
+if(unlocked) showScreen('welcome');
+
 }
 </script>
 </body>
